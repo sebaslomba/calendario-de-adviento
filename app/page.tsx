@@ -30,6 +30,16 @@ const sampleDoor = (d: PublicDayMeta, i: number, opened = false) => (
 export default function Home() {
   const [saved, setSaved] = useState<SavedCal[]>([]);
   useEffect(() => setSaved(getSaved()), []);
+  // Landing feel: section pieces fade/slide in when they enter the viewport and back out when they leave (both directions)
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>(".landing .section > *, .landing .foot");
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.classList.toggle("in", e.isIntersecting)),
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    els.forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+    return () => io.disconnect();
+  }, [saved]);
   return (
     <main className="landing" style={themeStyle("noche-nevada")}>
       <Particles kind="nieve" />
