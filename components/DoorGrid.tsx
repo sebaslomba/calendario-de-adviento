@@ -118,10 +118,11 @@ export default function DoorGrid({
   }
 
   const order = shuffle(days, seed);
+  const big = new Set([order[0]?.day, order[7]?.day, order[15]?.day, days[23]?.day]);
   return (
     <div className="grid-classic">
       {order.map((d, i) => (
-        <Door key={d.day} {...props(d, i)} />
+        <Door key={d.day} {...props(d, i)} className={big.has(d.day) ? "door-big" : ""} />
       ))}
     </div>
   );

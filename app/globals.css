@@ -157,7 +157,9 @@ input[type="date"] { color-scheme: dark; }
 .progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 99px; transition: width .6s; }
 
 
-.grid-classic { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(4px, 1.2vw, 12px); }
+.grid-classic { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(4px, 1.2vw, 12px); grid-auto-flow: dense; }
+.grid-classic .door-big { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.grid-classic .door-big .door-num { font-size: clamp(3rem, 12vw, 5rem); }
 @media (max-width: 560px) { .grid-classic { grid-template-columns: repeat(4, 1fr); } }
 
 .grid-tree { display: flex; flex-direction: column; align-items: center; gap: clamp(5px, 1.2vw, 10px); }
