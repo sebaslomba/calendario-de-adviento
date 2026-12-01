@@ -34,7 +34,7 @@ h1, h2, h3 { font-family: var(--font-serif), Georgia, serif; line-height: 1.15; 
 
 /* ---------- Landing ---------- */
 .landing { position: relative; min-height: 100vh; background: var(--bg); color: var(--ink); overflow-x: hidden; }
-.landing > *:not(.particles) { position: relative; z-index: 1; }
+.landing > *:not(.particles):not(.rope) { position: relative; z-index: 1; }
 .hero { max-width: 900px; margin: 0 auto; padding: 12vh 20px 6vh; text-align: center; }
 .hero h1 { font-size: clamp(2.2rem, 6vw, 4.2rem); margin: .3em 0; }
 .hero-sub { font-size: 1.15rem; color: var(--muted); max-width: 640px; margin: 0 auto 2rem; line-height: 1.6; }
@@ -398,3 +398,16 @@ input[type="date"] { color-scheme: dark; }
 }
 .theme-preview .door { pointer-events: none; }
 .lock-form, .lock-form input { user-select: text; -webkit-user-select: text; cursor: auto; }
+
+/* ---------- Landing: falling string of stamps ---------- */
+.rope { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.rope svg { position: absolute; left: 0; top: 0; }
+.rope path { stroke: color-mix(in srgb, var(--accent) 55%, transparent); }
+.rope-stamp { position: absolute; width: 54px; translate: -50% -10%; opacity: 0; scale: .5; transition: opacity .5s, scale .6s cubic-bezier(.3,1.4,.5,1); }
+.rope-stamp.on { opacity: .42; scale: 1; }
+.rope-stamp .door { display: block; width: 100%; }
+.rope-stamp .door-panel { padding: 5px; -webkit-mask-size: 6px 6px, auto; mask-size: 6px 6px, auto; -webkit-mask-position: -3px -3px, 0 0; mask-position: -3px -3px, 0 0; }
+.rope-stamp .door-panel::before, .rope-stamp .door-panel::after { inset: 5px; }
+.rope-stamp .door-num { font-size: 1.2rem; }
+.rope-stamp::before { content: ""; position: absolute; left: 50%; top: -6px; width: 6px; height: 6px; translate: -50% 0; border-radius: 50%; background: var(--accent); opacity: .8; }
+@media (max-width: 760px) { .rope-stamp { width: 40px; } .rope-stamp .door-num { font-size: .9rem; } .rope-stamp.on { opacity: .35; } }

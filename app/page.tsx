@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Particles from "@/components/Particles";
+import StampRope from "@/components/StampRope";
 import { Door } from "@/components/DoorGrid";
 import type { PublicDayMeta } from "@/lib/types";
 import { getSaved, type SavedCal } from "@/lib/client";
@@ -32,6 +33,7 @@ export default function Home() {
   return (
     <main className="landing" style={themeStyle("noche-nevada")}>
       <Particles kind="nieve" />
+      <StampRope anchor=".hero-sheet" />
       <section className="hero">
         <div>
           <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>Un pliego de 24 sorpresas para la persona que amas</motion.h1>
