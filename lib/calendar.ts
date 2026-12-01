@@ -74,7 +74,7 @@ export function answerMatches(given: string, expected: string) {
   return g === e || distance(g, e) <= Math.floor(e.length / 6);
 }
 
-export function toPublic(cal: Calendar, preview = false): PublicCalendar {
+export function toPublic(cal: Calendar, preview = false, paid = true): PublicCalendar {
   return {
     id: cal.id,
     title: cal.title,
@@ -87,6 +87,7 @@ export function toPublic(cal: Calendar, preview = false): PublicCalendar {
     startDate: cal.startDate,
     timeZone: cal.timeZone,
     today: todayIn(cal.timeZone),
+    paid,
     days: cal.days.map((d) => {
       const unlocked = preview || isUnlocked(cal, d.day);
       const hasQuestion = d.reveal === "candado" && !!d.answer?.trim();

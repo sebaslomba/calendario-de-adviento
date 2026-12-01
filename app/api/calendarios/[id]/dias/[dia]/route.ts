@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { answerMatches, isUnlocked, toDayContent } from "@/lib/calendar";
 import { checkKey, loadCalendar } from "@/lib/storage";
+import { isPaid } from "@/lib/payments";
+import { isAdmin } from "@/lib/admin";
 
 type Ctx = { params: Promise<{ id: string; dia: string }> };
 
@@ -11,7 +13,8 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!cal) return NextResponse.json({ error: "No encontrado" }, { status: 404 });
   const day = cal.days.find((d) => d.day === Number(dia));
   if (!day) return NextResponse.json({ error: "Día inválido" }, { status: 404 });
-  const preview = checkKey(cal, body?.k);
+  const preview = checkKey(cal, body?.k) || isAdmin(body?.k);
+  if (!preview && !isPaid(cal)) return NextResponse.json({ error: "Este calendario todavía no está activado" }, { status: 402 });
   if (!preview && !isUnlocked(cal, day.day)) {
     return NextResponse.json({ error: "Todavía no, ¡paciencia! ✨" }, { status: 423 });
   }
