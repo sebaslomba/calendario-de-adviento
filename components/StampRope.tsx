@@ -16,9 +16,14 @@ export default function StampRope({ anchor }: { anchor: string }) {
   // Build the path from the real layout, rebuild on resize
   useEffect(() => {
     const el = box.current!;
-    const build = () => {
+    let lastW = 0;
+    // Only width changes redraw the rope: content growing/shrinking (accordions, etc.) never moves it.
+    // The path runs past the page end and the layer clips it, so a taller page still has rope.
+    const build = (force = false) => {
       const host = el.parentElement!;
-      const w = host.clientWidth, h = host.scrollHeight;
+      if (!force && host.clientWidth === lastW) return;
+      lastW = host.clientWidth;
+      const w = host.clientWidth, h = host.scrollHeight + 1600;
       const sheet = document.querySelector(anchor)?.getBoundingClientRect();
       const top = host.getBoundingClientRect().top;
       const mobile = w < 760;
@@ -43,10 +48,10 @@ export default function StampRope({ anchor }: { anchor: string }) {
       }
       setGeo({ w, h, d, start, tx: sx, ty });
     };
-    build();
+    build(true);
     // Measure again once the sheet's entrance zoom has finished
-    const late = setTimeout(build, 2300);
-    const ro = new ResizeObserver(build);
+    const late = setTimeout(() => build(true), 2300);
+    const ro = new ResizeObserver(() => build());
     ro.observe(el.parentElement!);
     return () => { ro.disconnect(); clearTimeout(late); };
   }, [anchor]);
