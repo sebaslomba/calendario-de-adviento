@@ -397,3 +397,4 @@ input[type="date"] { color-scheme: dark; }
   .hero-sheet { max-width: 260px; }
 }
 .theme-preview .door { pointer-events: none; }
+.lock-form, .lock-form input { user-select: text; -webkit-user-select: text; cursor: auto; }

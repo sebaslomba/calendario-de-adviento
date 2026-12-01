@@ -60,9 +60,11 @@ export default function CalendarView({ cal: initial }: { cal: PublicCalendar }) 
     setError(null);
     setContent(null);
     setActive(d);
-    // Days with a secret question always ask for the answer (it isn't stored on the device)
-    if (d.reveal === "candado" && d.hasQuestion && !previewKey) {
+    // Days with a secret question always ask for the answer (it isn't stored on the device).
+    // In preview the owner fetches the day first so the question shows even before its date.
+    if (d.reveal === "candado" && d.hasQuestion) {
       setPhase("reveal");
+      if (previewKey) { const res = await fetchDay(d.day); if (res.data) setContent(res.data); }
       return;
     }
     setPhase(opened.includes(d.day) ? "content" : "reveal");
@@ -90,7 +92,7 @@ export default function CalendarView({ cal: initial }: { cal: PublicCalendar }) 
 
   const unlockedCount = cal.days.filter((d) => d.unlocked).length;
   const nextLocked = cal.days.find((d) => !d.unlocked);
-  const isCandado = active?.reveal === "candado" && active.hasQuestion && !previewKey;
+  const isCandado = active?.reveal === "candado" && active.hasQuestion;
 
   return (
     <main className="calendar-page" style={{ ...themeStyle(cal.theme), ...titleFontStyle(cal.titleFont) }}>
@@ -146,7 +148,7 @@ export default function CalendarView({ cal: initial }: { cal: PublicCalendar }) 
                 <Reveal
                   type={isCandado ? "candado" : active.reveal === "candado" ? "regalo" : active.reveal}
                   day={active.day}
-                  question={active.question}
+                  question={active.question || content?.question}
                   onDone={onRevealDone}
                   onAnswer={async (answer) => {
                     const res = await fetchDay(active.day, answer);

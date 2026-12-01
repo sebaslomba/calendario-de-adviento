@@ -80,6 +80,7 @@ export interface DayContent {
   day: number;
   title?: string;
   font?: string;
+  question?: string;
   reveal: RevealId;
   blocks: Block[];
   redeemed: Record<string, string>;

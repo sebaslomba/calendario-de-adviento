@@ -53,6 +53,27 @@ export function normalizeAnswer(s: string) {
     .trim();
 }
 
+const FILLER = new Set(["el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "en", "de", "del", "al", "a", "y", "mi", "mis", "tu", "tus", "nuestro", "nuestra"]);
+const core = (s: string) => normalizeAnswer(s).split(" ").filter((w) => !FILLER.has(w)).join("");
+function distance(a: string, b: string) {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0]++;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return row[b.length];
+}
+/** Forgiving check: ignores case, accents, punctuation, articles and spaces, and allows a small typo. */
+export function answerMatches(given: string, expected: string) {
+  const g = core(given), e = core(expected);
+  if (!g || !e) return normalizeAnswer(given) === normalizeAnswer(expected);
+  return g === e || distance(g, e) <= Math.floor(e.length / 6);
+}
+
 export function toPublic(cal: Calendar, preview = false): PublicCalendar {
   return {
     id: cal.id,
@@ -88,5 +109,5 @@ export function toDayContent(cal: Calendar, d: Day): DayContent {
   const ids = new Set(d.blocks.map((b) => b.id));
   const redeemed: Record<string, string> = {};
   for (const [k, v] of Object.entries(cal.redeemed || {})) if (ids.has(k)) redeemed[k] = v;
-  return { day: d.day, title: d.title, font: d.font, reveal: d.reveal, blocks: d.blocks, redeemed };
+  return { day: d.day, title: d.title, font: d.font, question: d.question, reveal: d.reveal, blocks: d.blocks, redeemed };
 }

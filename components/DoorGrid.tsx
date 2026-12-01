@@ -73,7 +73,6 @@ export function Door({ d, opened, isToday, onClick, style, className = "", index
       <span className="door-panel">
         <span className="door-num">{d.day}</span>
         {d.teaser && <span className="door-teaser">{d.teaser}</span>}
-        {d.unlocked && !opened && <span className="door-dot" />}
         {opened && <Postmark date={d.unlockDate} />}
       </span>
     </motion.button>
