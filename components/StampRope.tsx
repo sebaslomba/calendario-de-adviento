@@ -2,7 +2,7 @@
 import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-type Pt = { x: number; y: number; a: number; day: number };
+type Pt = { x: number; y: number; a: number; day: number; depth: number };
 
 /**
  * A string of stamps that hangs from the top-left corner, runs behind the hero text,
@@ -58,11 +58,21 @@ export default function StampRope({ anchor }: { anchor: string }) {
     const pts: Pt[] = [];
     const sheet = document.querySelector(anchor)?.getBoundingClientRect();
     const top = box.current!.parentElement!.getBoundingClientRect().top;
-    for (let l = 90, i = 0; l < total; l += gap, i++) {
+    const sheetTop = sheet ? sheet.top - top : 0;
+    let reach = 0;
+    while (reach < total && p.getPointAtLength(reach).y < sheetTop - 30) reach += 10;
+    // Approach: stamps start small and faint far away and grow as they come close to the sheet
+    const near = 6;
+    for (let k = 0; k < near; k++) {
+      const l = reach * (0.08 + (0.74 * k) / (near - 1));
+      const a = p.getPointAtLength(l), b = p.getPointAtLength(Math.min(total, l + 2));
+      pts.push({ x: a.x, y: a.y, a: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI - 90, day: [24, 17, 8, 21, 5, 12][k], depth: k / (near - 1) });
+    }
+    for (let l = reach + 90, i = 0; l < total; l += gap, i++) {
       const a = p.getPointAtLength(l), b = p.getPointAtLength(Math.min(total, l + 2));
       // skip the stretch hidden behind the sample sheet
       if (sheet && a.y > sheet.top - top - 40 && a.y < sheet.bottom - top + 40 && Math.abs(a.x - (sheet.left + sheet.width / 2)) < sheet.width) continue;
-      pts.push({ x: a.x, y: a.y, a: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI - 90, day: ((i * 7) % 24) + 1 });
+      pts.push({ x: a.x, y: a.y, a: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI - 90, day: ((i * 7) % 24) + 1, depth: -1 });
     }
     setStamps(pts);
   }, [geo, anchor]);
@@ -78,11 +88,22 @@ export default function StampRope({ anchor }: { anchor: string }) {
     <div ref={box} className="rope" aria-hidden>
       {geo && (
         <svg width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`}>
+          <defs>
+            <linearGradient id="rope-near" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={geo.start}>
+              <stop offset="0" stopOpacity="0.15" stopColor="currentColor" />
+              <stop offset="1" stopOpacity="1" stopColor="currentColor" />
+            </linearGradient>
+          </defs>
           <motion.path ref={pathRef} d={geo.d} fill="none" strokeWidth="1.5" strokeDasharray={len} style={{ strokeDashoffset: offset }} />
+          <path className="rope-near" d={geo.d} fill="none" stroke="url(#rope-near)" strokeDasharray={`${geo.start * 1.25} ${len * 2}`} />
         </svg>
       )}
       {stamps.map((s, i) => (
-        <span key={i} className={`rope-stamp ${s.y < shown + 200 ? "on" : ""}`} style={{ left: s.x, top: s.y, rotate: `${Math.max(-24, Math.min(24, s.a))}deg` }}>
+        <span
+          key={i}
+          className={`rope-stamp ${s.depth >= 0 ? "near" : s.y < shown + 200 ? "on" : ""}`}
+          style={{ left: s.x, top: s.y, rotate: `${Math.max(-24, Math.min(24, s.a))}deg`, ...(s.depth >= 0 ? ({ "--depth": s.depth, animationDelay: `${0.15 + s.depth * 0.9}s` } as React.CSSProperties) : {}) }}
+        >
           <span className="door"><span className="door-panel"><span className="door-num">{s.day}</span></span></span>
         </span>
       ))}
