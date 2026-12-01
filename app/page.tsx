@@ -9,6 +9,9 @@ import type { PublicDayMeta } from "@/lib/types";
 import { getSaved, type SavedCal } from "@/lib/client";
 import { REVEALS } from "@/lib/calendar";
 import { THEMES, themeStyle } from "@/lib/themes";
+import { precioTxt } from "@/lib/site";
+import Steps from "@/components/Steps";
+import Footer from "@/components/Footer";
 
 const FEATURES = [
   { t: "Fotos y videos", d: "Vuestros recuerdos en marcos tipo polaroid o pantalla de cine." },
@@ -41,6 +44,7 @@ export default function Home() {
             Cada día de diciembre es una estampilla. Detrás hay una carta, una foto, un audio o un vale que preparaste tú. Le mandas el enlace y cada mañana despega una nueva.
           </motion.p>
           <Link className="btn btn-lg" href="/crear">Crear nuestro calendario</Link>
+          <p className="price-tag"><b>{precioTxt}</b> pago único · lo armas gratis y pagas al compartir</p>
         </div>
         <div aria-hidden>
           <div className="hero-sheet">
@@ -92,15 +96,11 @@ export default function Home() {
       </section>
 
       <section className="section how">
-        <h2>Cómo funciona</h2>
-        <ol>
-          <li><b>Elige el diseño</b> y la forma de tu calendario.</li>
-          <li><b>Llena los 24 días</b> con lo que quieras y elige cómo se abre cada uno.</li>
-          <li><b>Comparte el enlace</b>: cada día se desbloquea una sorpresa nueva.</li>
-        </ol>
+        <h2>Así de simple</h2>
+        <Steps />
         <Link className="btn btn-lg" href="/crear">Crear nuestro calendario</Link>
       </section>
-      <footer className="foot">Para abrir en diciembre, de a una por día.</footer>
+      <Footer />
     </main>
   );
 }

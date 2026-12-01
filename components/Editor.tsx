@@ -10,6 +10,8 @@ import { keyFor, remember, uploadFile } from "@/lib/client";
 import SettingsForm, { type Settings } from "./SettingsForm";
 import { BlockView } from "./Blocks";
 import Particles from "./Particles";
+import Steps from "./Steps";
+import { siteUrl } from "@/lib/site";
 
 type EditableCal = Omit<Calendar, "editKeyHash"> & { paid?: boolean; pago?: { amount: number; currency: string; banco: string; alias: string; titular: string; whatsapp: string } };
 const money = (p: { amount: number; currency: string }) =>
@@ -276,8 +278,8 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
 
   const day = cal.days.find((d) => d.day === sel)!;
   const filled = cal.days.filter((d) => d.blocks.length).length;
-  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/c/${id}` : `/c/${id}`;
-  const editUrl = typeof window !== "undefined" ? `${window.location.origin}/editar/${id}#k=${k}` : "";
+  const shareUrl = typeof window !== "undefined" ? `${siteUrl()}/c/${id}` : `/c/${id}`;
+  const editUrl = typeof window !== "undefined" ? `${siteUrl()}/editar/${id}#k=${k}` : "";
 
   return (
     <main className="editor-page" style={{ ...themeStyle(cal.theme), ...titleFontStyle(cal.titleFont) }}>
@@ -289,10 +291,11 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
         </span>
         <div className="editor-actions">
           <button className="btn btn-ghost" onClick={async () => { await save(); window.open(`/c/${id}#k=${k}`, "_blank"); }}>👀 Vista previa</button>
-          <button className="btn" onClick={async () => { await save(); setShare(true); }}>Compartir 💌</button>
+          <button className="btn" onClick={async () => { await save(); setShare(true); }}>{cal.paid === false ? "Pagar y compartir 💌" : "Compartir 💌"}</button>
         </div>
       </header>
 
+      <Steps at={cal.paid === false ? 1 : 3} compact />
       <div className="tabs">
         <button className={tab === "dias" ? "sel" : ""} onClick={() => setTab("dias")}>Los 24 días <small>{filled}/24 listos</small></button>
         <button className={tab === "ajustes" ? "sel" : ""} onClick={() => setTab("ajustes")}>Diseño y ajustes</button>
@@ -327,6 +330,7 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
           <motion.div className="modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={(e) => e.target === e.currentTarget && setShare(false)}>
             <motion.div className="modal-card share" initial={{ scale: 0.9, y: 30 }} animate={{ scale: 1, y: 0 }}>
               <button className="modal-close" onClick={() => setShare(false)}>×</button>
+              <Steps at={cal.paid === false && cal.pago ? 2 : 3} compact />
               {cal.paid === false && cal.pago ? (
                 <>
                   <h2>¡Quedó hermoso! 🎄</h2>
