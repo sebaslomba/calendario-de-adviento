@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
+import { useState } from "react";
 import type { LayoutId, PublicDayMeta } from "@/lib/types";
 import { REVEALS } from "@/lib/calendar";
 
@@ -39,22 +40,30 @@ export interface DoorProps {
 
 export function Door({ d, opened, isToday, onClick, style, className = "", index }: DoorProps) {
   const icon = REVEALS.find((r) => r.id === d.reveal)?.emoji;
+  const [swing, setSwing] = useState(false);
+  // Unopened unlocked doors swing open on their hinge before the day opens
+  const click = () => {
+    if (!d.unlocked || opened || swing) return onClick();
+    setSwing(true);
+    setTimeout(onClick, 380);
+    setTimeout(() => setSwing(false), 1200);
+  };
   return (
     <motion.button
-      className={`door ${d.unlocked ? "unlocked" : "locked"} ${opened ? "opened" : ""} ${isToday ? "today" : ""} ${className}`}
+      className={`door ${d.unlocked ? "unlocked" : "locked"} ${opened ? "opened" : ""} ${isToday ? "today" : ""} ${swing ? "swing" : ""} ${className}`}
       style={style}
-      onClick={onClick}
-      initial={{ opacity: 0, scale: 0.6, rotate: -6 }}
-      animate={{ opacity: 1, scale: 1, rotate: 0 }}
-      transition={{ delay: 0.03 * index, type: "spring", stiffness: 180, damping: 14 }}
-      whileHover={{ scale: d.unlocked ? 1.06 : 1.02, rotate: d.unlocked ? -1.5 : 0 }}
-      whileTap={{ scale: 0.95 }}
+      onClick={click}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.025 * index, duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+      whileHover={d.unlocked ? { y: -3 } : undefined}
+      whileTap={{ scale: 0.96 }}
       aria-label={`Día ${d.day}${d.unlocked ? "" : " (bloqueado)"}`}
     >
       <span className="door-panel">
         <span className="door-num">{d.day}</span>
         {d.teaser && <span className="door-teaser">{d.teaser}</span>}
-        <span className="door-state">{opened ? "💝" : d.unlocked ? icon : "🔒"}</span>
+        {(opened || d.unlocked) && <span className="door-state">{opened ? "💝" : icon}</span>}
       </span>
     </motion.button>
   );

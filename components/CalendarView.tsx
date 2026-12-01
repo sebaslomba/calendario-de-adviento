@@ -139,7 +139,7 @@ export default function CalendarView({ cal: initial }: { cal: PublicCalendar }) 
       <AnimatePresence>
         {active && (
           <motion.div className="modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={(e) => e.target === e.currentTarget && setActive(null)}>
-            <motion.div className="modal-card" initial={{ y: 60, scale: 0.9 }} animate={{ y: 0, scale: 1 }} exit={{ y: 60, scale: 0.9 }} transition={{ type: "spring", stiffness: 160, damping: 18 }}>
+            <motion.div className="modal-card" initial={{ y: "40%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "40%", opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 30 }}>
               <button className="modal-close" onClick={() => setActive(null)} aria-label="Cerrar">×</button>
               <p className="modal-day">Día {active.day}</p>
               {phase === "reveal" ? (

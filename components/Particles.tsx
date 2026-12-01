@@ -18,7 +18,7 @@ export default function Particles({ kind = "nieve", density = 1 }: { kind?: Kind
     };
     resize();
     window.addEventListener("resize", resize);
-    const count = Math.round((kind === "luces" ? 40 : 70) * density * Math.min(1, (w * h) / (1200 * 800) + 0.4));
+    const count = Math.round((kind === "luces" ? 40 : 70) * density * Math.min(1, (w * h) / (1200 * 800) + 0.15));
     const colors = kind === "luces" ? ["#ffe08a", "#ff6b6b", "#7ee0ff", "#b7ff8a", "#ffb3f0"] : kind === "corazones" ? ["#ff8fab", "#ffd27a", "#ffffff"] : kind === "petalos" ? ["#ffb6cf", "#ffffff", "#e3c8ff"] : ["#ffffff"];
     const ps = Array.from({ length: count }, () => ({
       x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * (kind === "nieve" ? 3 : 6),
