@@ -219,6 +219,7 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
   const [sel, setSel] = useState(1);
   const [status, setStatus] = useState<"ok" | "pending" | "saving" | "error">("ok");
   const [share, setShare] = useState(false);
+  const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<EditableCal | null>(null);
 
@@ -328,22 +329,24 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
               <button className="modal-close" onClick={() => setShare(false)}>×</button>
               {cal.paid === false && cal.pago ? (
                 <>
-                  <h2>Activa el enlace 💌</h2>
-                  <p>Tu calendario ya está guardado: puedes seguir editándolo y verlo en vista previa gratis. Para que {cal.to || "tu pareja"} pueda abrirlo, transfiere <b>{money(cal.pago)}</b> y envía el comprobante.</p>
-                  <div className="bank-card">
-                    <span className="bank-name">{cal.pago.banco}</span>
-                    <span className="bank-chip" aria-hidden />
-                    <small>Alias</small>
-                    <button className="bank-alias" onClick={() => navigator.clipboard.writeText(cal.pago!.alias)} title="Copiar alias">{cal.pago.alias} <em>copiar</em></button>
-                    <small>Titular</small>
-                    <b className="bank-holder">{cal.pago.titular}</b>
-                    <span className="bank-amount">{money(cal.pago)}</span>
+                  <h2>¡Quedó hermoso! 🎄</h2>
+                  <p>Falta un último detalle para que {cal.to || "tu pareja"} empiece a abrir sus puertitas: un único aporte de <b>{money(cal.pago)}</b>. Mientras tanto, puedes seguir editándolo y mirarlo en vista previa todo lo que quieras.</p>
+                  <div className="pay-box">
+                    <div className="pay-head">
+                      <span className="mini-card" aria-hidden><i /></span>
+                      <span><b>{cal.pago.banco}</b><small>{cal.pago.titular}</small></span>
+                    </div>
+                    <small className="pay-label">Alias</small>
+                    <button className="pay-alias" onClick={() => { navigator.clipboard.writeText(cal.pago!.alias); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>
+                      {cal.pago.alias}
+                      <em>{copied ? "¡Copiado! ✓" : "Toca para copiar"}</em>
+                    </button>
                   </div>
                   <p className="field-help">Código de tu calendario: <b>{id}</b></p>
                   {cal.pago.whatsapp && (
                     <a className="btn btn-whatsapp" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${cal.pago.whatsapp}?text=${encodeURIComponent(`Hola! Ya transferí para activar mi calendario "${cal.title}" (código ${id}). Te paso el comprobante:`)}`}>Enviar comprobante por WhatsApp</a>
                   )}
-                  <p className="field-help">Apenas confirmemos el pago, el enlace queda activo: recarga esta página y aquí te aparecerá para compartirlo.</p>
+                  <p className="field-help">Apenas veamos tu comprobante activamos el enlace ✨ Recarga esta página y aquí te aparecerá para compartirlo.</p>
                 </>
               ) : (
                 <>

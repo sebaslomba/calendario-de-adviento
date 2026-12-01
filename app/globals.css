@@ -421,15 +421,16 @@ input[type="date"] { color-scheme: dark; }
 @media (max-width: 760px) { .rope-stamp.near { width: calc(20px + var(--depth) * 40px); } }
 @media (prefers-reduced-motion: reduce) { .rope-stamp.near { opacity: calc(.18 + var(--depth) * .62); } }
 
-/* Pago por transferencia: tarjeta bancaria */
-.bank-card { position: relative; display: grid; gap: 2px; margin: 14px 0; padding: 18px 20px; aspect-ratio: 1.586; max-width: 360px; border-radius: 16px; text-align: left; color: #f3f7f2; overflow: hidden;
-  background: radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.18), transparent 55%), linear-gradient(135deg, #0d5c3a 0%, #08402a 55%, #05301f 100%);
-  box-shadow: 0 14px 34px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.2); }
-.bank-card::after { content: ""; position: absolute; inset: auto -30% -60% auto; width: 80%; aspect-ratio: 1; border-radius: 50%; border: 22px solid rgba(255,255,255,.06); pointer-events: none; }
-.bank-name { font-weight: 800; letter-spacing: .18em; text-transform: uppercase; font-size: .95rem; }
-.bank-chip { width: 38px; height: 28px; margin: 10px 0 8px; border-radius: 6px; background: linear-gradient(135deg, #e9d18a, #b8923e); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
-.bank-card small { opacity: .7; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; }
-.bank-alias { all: unset; cursor: pointer; font: 600 clamp(1.15rem, 5.5vw, 1.45rem)/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; margin-bottom: 6px; }
-.bank-alias em { font: 500 .62rem/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 3px 7px; margin-left: 6px; border-radius: 99px; background: rgba(255,255,255,.16); vertical-align: middle; }
-.bank-holder { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; }
-.bank-amount { position: absolute; right: 18px; top: 16px; font-weight: 700; font-size: .9rem; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.25); }
+/* Pago por transferencia */
+.pay-box { margin: 14px 0; padding: 14px 16px 16px; border-radius: 18px; text-align: left; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.pay-head { display: flex; align-items: center; gap: 12px; }
+.pay-head span:last-child { display: grid; line-height: 1.25; }
+.pay-head small { color: var(--muted); font-size: .78rem; }
+.mini-card { position: relative; flex: none; width: 46px; height: 30px; border-radius: 5px; background: linear-gradient(135deg, #12804f, #064a2c); box-shadow: 0 3px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+.mini-card i { position: absolute; left: 6px; top: 9px; width: 10px; height: 8px; border-radius: 2px; background: linear-gradient(135deg, #f0d88f, #b8923e); }
+.pay-label { display: block; margin-top: 14px; color: var(--muted); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; }
+.pay-alias { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 4px; width: 100%; margin-top: 4px; padding: 12px 14px; border-radius: 14px; text-align: center;
+  font: 700 clamp(1.7rem, 8vw, 2.2rem)/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; color: var(--accent, #f3d27a);
+  background: rgba(0,0,0,.22); border: 1.5px dashed currentColor; transition: transform .15s; }
+.pay-alias:active { transform: scale(.97); }
+.pay-alias em { font: 600 .72rem/1 system-ui, sans-serif; font-style: normal; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
