@@ -27,7 +27,9 @@ function block(b: any): Block | null {
     case "audio":
     case "video": {
       const u = url(b.url);
-      return u ? { id, type: b.type, url: u, caption: opt(b.caption, 300) } : null;
+      if (!u) return null;
+      if (b.type === "imagen") return { id, type: "imagen", url: u, caption: opt(b.caption, 300), font: FONT_IDS.includes(b.font) ? b.font : undefined };
+      return { id, type: b.type, url: u, caption: opt(b.caption, 300) };
     }
     case "vale":
       return { id, type: "vale", title: str(b.title, 120) || "Vale por...", description: opt(b.description, 600), validUntil: opt(b.validUntil, 40) };

@@ -94,6 +94,14 @@ function BlockEditor({ b, onChange, onRemove, onMove, onPatch, calId, k, blob }:
         <>
           <MediaInput b={b} accept={`${b.type === "imagen" ? "image" : b.type}/*`} calId={calId} k={k} blob={blob} onUrl={(url) => onPatch(b.id, { url })} />
           <input value={b.caption || ""} onChange={(e) => onChange({ ...b, caption: e.target.value })} placeholder={b.type === "audio" ? "Título (ej: Nuestra canción)" : "Pie de foto / descripción"} />
+          {b.type === "imagen" && (
+            <div className="day-font-picker">
+              <button className={`chip ${!b.font ? "sel" : ""}`} onClick={() => onChange({ ...b, font: undefined })}>Letra de la foto: predeterminada</button>
+              {FONTS.map((f) => (
+                <button key={f.id} className={`chip font-chip ${b.font === f.id ? "sel" : ""}`} style={fontCss(f.id)} onClick={() => onChange({ ...b, font: f.id })}>{f.name}</button>
+              ))}
+            </div>
+          )}
           {b.url && <div className="block-preview"><BlockView b={b} animate={false} /></div>}
         </>
       )}

@@ -341,7 +341,7 @@ input[type="date"] { color-scheme: dark; }
 .font-opt .title-font { font-size: 1.4rem; line-height: 1.2; max-width: 100%; text-align: center; overflow-wrap: anywhere; }
 .font-opt small { opacity: .7; font-size: .75rem; }
 .font-opt.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.has-day-font h2, .has-day-font .msg, .has-day-font .polaroid figcaption, .has-day-font .video-frame figcaption { font-family: var(--font-day) !important; font-weight: var(--font-day-weight, 400); }
+.has-day-font h2, .has-day-font .msg { font-family: var(--font-day) !important; font-weight: var(--font-day-weight, 400); }
 .day-font-picker { display: flex; flex-wrap: wrap; gap: 8px; }
 .font-chip { font-size: 1.05rem; padding: .4em .9em; }
 .day-editor.has-day-font .block-preview .msg { font-family: var(--font-day) !important; }

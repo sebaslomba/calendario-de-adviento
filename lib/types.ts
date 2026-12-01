@@ -4,7 +4,7 @@ export type RevealId = "regalo" | "sobre" | "raspar" | "carta" | "bola-nieve" | 
 
 export type Block =
   | { id: string; type: "texto"; text: string; style?: "carta" | "nota" | "poema" }
-  | { id: string; type: "imagen"; url: string; caption?: string }
+  | { id: string; type: "imagen"; url: string; caption?: string; font?: string }
   | { id: string; type: "audio"; url: string; caption?: string }
   | { id: string; type: "video"; url: string; caption?: string }
   | { id: string; type: "vale"; title: string; description?: string; validUntil?: string }

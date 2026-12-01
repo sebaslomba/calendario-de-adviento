@@ -2,6 +2,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import type { Block } from "@/lib/types";
+import { fontCss } from "@/lib/fonts";
 
 /** Uploaded Blob media is served through /api/archivo on our own domain. */
 export function mediaSrc(url: string) {
@@ -105,7 +106,7 @@ export function BlockView({ b, redeemedAt, onRedeem, animate = true }: { b: Bloc
           <figure className="polaroid" onClick={() => setZoom(true)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {broken ? <div className="img-broken">📷 No se pudo cargar esta foto</div> : <img src={mediaSrc(b.url)} alt={b.caption || "Foto"} loading="lazy" onError={() => setBroken(true)} />}
-            {b.caption && <figcaption>{b.caption}</figcaption>}
+            {b.caption && <figcaption style={b.font ? fontCss(b.font) : undefined}>{b.caption}</figcaption>}
           </figure>
           {zoom && (
             <div className="lightbox" onClick={() => setZoom(false)}>
