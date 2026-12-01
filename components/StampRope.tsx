@@ -1,21 +1,17 @@
 "use client";
-import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 type Pt = { x: number; y: number; a: number; day: number; depth: number };
 
 /**
  * A string of stamps that hangs from the top-left corner, runs behind the hero text,
- * through the sample sheet and keeps falling down the page as you scroll.
+ * through the sample sheet and down the whole page (drawn complete from the start).
  */
 export default function StampRope({ anchor }: { anchor: string }) {
   const box = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const [geo, setGeo] = useState<{ w: number; h: number; d: string; start: number; tx: number; ty: number } | null>(null);
   const [stamps, setStamps] = useState<Pt[]>([]);
-  const [len, setLen] = useState(1);
-  const [shown, setShown] = useState(0);
-  const { scrollYProgress } = useScroll();
 
   // Build the path from the real layout, rebuild on resize
   useEffect(() => {
@@ -60,7 +56,6 @@ export default function StampRope({ anchor }: { anchor: string }) {
     const p = pathRef.current;
     if (!p || !geo) return;
     const total = p.getTotalLength();
-    setLen(total);
     const gap = geo.w < 760 ? 230 : 260;
     const pts: Pt[] = [];
     const sheet = document.querySelector(anchor)?.getBoundingClientRect();
@@ -85,12 +80,6 @@ export default function StampRope({ anchor }: { anchor: string }) {
     setStamps(pts);
   }, [geo, anchor]);
 
-  // The rope reaches the sheet right away, then unrolls as the page scrolls
-  const startFrac = geo ? Math.min(0.9, geo.start / geo.h) : 0.2;
-  const drawn = useTransform(scrollYProgress, [0, 1], [startFrac, 1]);
-  const offset = useTransform(drawn, (v) => len * (1 - v));
-  useMotionValueEvent(drawn, "change", (v) => setShown(v * (geo?.h || 1)));
-  useEffect(() => setShown(startFrac * (geo?.h || 1) + (typeof window !== "undefined" ? window.innerHeight * 0.6 : 0)), [startFrac, geo]);
 
   return (
     <div ref={box} className="rope" aria-hidden>
@@ -102,14 +91,14 @@ export default function StampRope({ anchor }: { anchor: string }) {
               <stop offset="1" stopOpacity="1" stopColor="currentColor" />
             </linearGradient>
           </defs>
-          <motion.path ref={pathRef} d={geo.d} fill="none" strokeWidth="1.5" strokeDasharray={len} style={{ strokeDashoffset: offset }} />
-          <path className="rope-near" d={geo.d} fill="none" stroke="url(#rope-near)" strokeDasharray={`${geo.start * 1.25} ${len * 2}`} />
+          <path ref={pathRef} d={geo.d} fill="none" strokeWidth="1.5" />
+          <path className="rope-near" d={geo.d} fill="none" stroke="url(#rope-near)" strokeDasharray={`${geo.start * 1.25} 99999`} />
         </svg>
       )}
       {stamps.map((s, i) => (
         <span
           key={i}
-          className={`rope-stamp ${s.depth >= 0 ? "near" : s.y < shown + 200 ? "on" : ""}`}
+          className={`rope-stamp ${s.depth >= 0 ? "near" : "on"}`}
           style={{ left: s.x, top: s.y, rotate: `${Math.max(-24, Math.min(24, s.a))}deg`, ...(s.depth >= 0 ? ({ "--depth": s.depth, animationDelay: `${0.15 + s.depth * 0.9}s` } as React.CSSProperties) : {}) }}
         >
           <span className="door"><span className="door-panel"><span className="door-num">{s.day}</span></span></span>
