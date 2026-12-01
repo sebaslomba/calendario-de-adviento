@@ -71,7 +71,7 @@ export default function Home() {
           { t: "Y cada día se abre distinto", items: REVEALS.map((r) => [r.name, r.desc]) },
         ].map((g) => (
           <details key={g.t} className="acc glass">
-            <summary><h2>{g.t}</h2><small>{g.items.length} ideas</small></summary>
+            <summary><h2>{g.t}</h2><small>{g.items.length} ideas</small><span className="plus">+</span></summary>
             <div className="list-cols">
               {g.items.map(([t, d]) => <div key={t}><b>{t}</b><p>{d}</p></div>)}
             </div>
