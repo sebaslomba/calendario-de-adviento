@@ -332,10 +332,10 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
                   <h2>¡Quedó hermoso! 🎄</h2>
                   <p>Falta un último detalle para que {cal.to || "tu pareja"} empiece a abrir sus puertitas: un único aporte de <b>{money(cal.pago)}</b>. Mientras tanto, puedes seguir editándolo y mirarlo en vista previa todo lo que quieras.</p>
                   <div className="pay-box">
-                    <div className="pay-head">
-                      <span className="mini-card" aria-hidden><i /></span>
-                      <span><b>{cal.pago.banco}</b><small>{cal.pago.titular}</small></span>
-                    </div>
+                    <svg width="0" height="0" aria-hidden style={{ position: "absolute" }}>
+                      <filter id="glass-warp"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="18" xChannelSelector="R" yChannelSelector="G" /></filter>
+                    </svg>
+                    <div className="pay-head"><b>{cal.pago.banco}</b><small>{cal.pago.titular}</small></div>
                     <small className="pay-label">Alias</small>
                     <button className="pay-alias" onClick={() => { navigator.clipboard.writeText(cal.pago!.alias); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>
                       {cal.pago.alias}
