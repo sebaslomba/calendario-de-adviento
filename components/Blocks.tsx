@@ -137,7 +137,17 @@ export function BlockView({ b, redeemedAt, onRedeem, animate = true }: { b: Bloc
       const sp = spotifyEmbed(b.url);
       const yt = youtubeId(b.url);
       if (sp) return <iframe className="spotify" src={sp} height={152} allow="autoplay; clipboard-write; encrypted-media" loading="lazy" title="Spotify" />;
-      if (yt) return <BlockView b={{ id: b.id, type: "video", url: b.url, caption: b.label }} />;
+      // Many music videos block embedding (label/copyright), so songs open in YouTube instead.
+      if (yt)
+        return (
+          <a className="yt-card" href={`https://www.youtube.com/watch?v=${yt}`} target="_blank" rel="noopener noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="" />
+            <span className="yt-play">▶</span>
+            <b>{b.label || "Escuchar nuestra canción"}</b>
+            <small>Se abre en YouTube</small>
+          </a>
+        );
       return (
         <a className="link-card" href={b.url} target="_blank" rel="noopener noreferrer">
           <span>🔗</span>

@@ -345,3 +345,7 @@ input[type="date"] { color-scheme: dark; }
 .day-font-picker { display: flex; flex-wrap: wrap; gap: 8px; }
 .font-chip { font-size: 1.05rem; padding: .4em .9em; }
 .day-editor.has-day-font .block-preview .msg { font-family: var(--font-day) !important; }
+.yt-card { position: relative; display: grid; grid-template-columns: 120px 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 16%, transparent); border: 1.5px solid var(--accent); text-decoration: none; }
+.yt-card img { grid-row: span 2; width: 120px; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; }
+.yt-play { position: absolute; left: 10px; top: 10px; width: 120px; aspect-ratio: 16/9; display: grid; place-items: center; color: #fff; font-size: 1.6rem; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.yt-card b { align-self: end; } .yt-card small { align-self: start; opacity: .7; }
