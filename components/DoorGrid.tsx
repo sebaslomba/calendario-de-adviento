@@ -2,7 +2,6 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import type { LayoutId, PublicDayMeta } from "@/lib/types";
-import { REVEALS } from "@/lib/calendar";
 
 /** Seeded shuffle so the grid order is stable for a given calendar id. */
 function shuffle<T>(arr: T[], seed: string) {
@@ -38,19 +37,30 @@ export interface DoorProps {
   index: number;
 }
 
+/** Wavy cancellation mark stamped on days already opened. */
+function Postmark({ date }: { date: string }) {
+  const [, m, dd] = date.split("-");
+  return (
+    <svg className="postmark" viewBox="0 0 100 60" aria-hidden>
+      <circle cx="30" cy="30" r="22" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <text x="30" y="34" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">{Number(dd)}.{m}</text>
+      {[18, 26, 34, 42].map((y) => <path key={y} d={`M52 ${y} q6 -5 12 0 t12 0 t12 0 t12 0`} fill="none" stroke="currentColor" strokeWidth="2" />)}
+    </svg>
+  );
+}
+
 export function Door({ d, opened, isToday, onClick, style, className = "", index }: DoorProps) {
-  const icon = REVEALS.find((r) => r.id === d.reveal)?.emoji;
-  const [swing, setSwing] = useState(false);
-  // Unopened unlocked doors swing open on their hinge before the day opens
+  const [peel, setPeel] = useState(false);
+  // An unopened stamp lifts off the sheet before the day opens
   const click = () => {
-    if (!d.unlocked || opened || swing) return onClick();
-    setSwing(true);
-    setTimeout(onClick, 380);
-    setTimeout(() => setSwing(false), 1200);
+    if (!d.unlocked || opened || peel) return onClick();
+    setPeel(true);
+    setTimeout(onClick, 420);
+    setTimeout(() => setPeel(false), 1100);
   };
   return (
     <motion.button
-      className={`door ${d.unlocked ? "unlocked" : "locked"} ${opened ? "opened" : ""} ${isToday ? "today" : ""} ${swing ? "swing" : ""} ${className}`}
+      className={`door ${d.unlocked ? "unlocked" : "locked"} ${opened ? "opened" : ""} ${isToday ? "today" : ""} ${peel ? "peel" : ""} ${className}`}
       style={style}
       onClick={click}
       initial={{ opacity: 0, y: 14 }}
@@ -63,7 +73,8 @@ export function Door({ d, opened, isToday, onClick, style, className = "", index
       <span className="door-panel">
         <span className="door-num">{d.day}</span>
         {d.teaser && <span className="door-teaser">{d.teaser}</span>}
-        {(opened || d.unlocked) && <span className="door-state">{opened ? "💝" : icon}</span>}
+        {d.unlocked && !opened && <span className="door-dot" />}
+        {opened && <Postmark date={d.unlockDate} />}
       </span>
     </motion.button>
   );
@@ -107,11 +118,10 @@ export default function DoorGrid({
   }
 
   const order = shuffle(days, seed);
-  const big = new Set([order[0]?.day, order[7]?.day, order[15]?.day, days[23]?.day]);
   return (
     <div className="grid-classic">
       {order.map((d, i) => (
-        <Door key={d.day} {...props(d, i)} className={big.has(d.day) ? "door-big" : ""} />
+        <Door key={d.day} {...props(d, i)} />
       ))}
     </div>
   );
