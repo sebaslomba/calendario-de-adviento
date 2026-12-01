@@ -61,6 +61,7 @@ export function toPublic(cal: Calendar, preview = false): PublicCalendar {
     to: cal.to,
     intro: cal.intro,
     theme: cal.theme,
+    titleFont: cal.titleFont,
     layout: cal.layout,
     startDate: cal.startDate,
     timeZone: cal.timeZone,
@@ -87,5 +88,5 @@ export function toDayContent(cal: Calendar, d: Day): DayContent {
   const ids = new Set(d.blocks.map((b) => b.id));
   const redeemed: Record<string, string> = {};
   for (const [k, v] of Object.entries(cal.redeemed || {})) if (ids.has(k)) redeemed[k] = v;
-  return { day: d.day, title: d.title, reveal: d.reveal, blocks: d.blocks, redeemed };
+  return { day: d.day, title: d.title, font: d.font, reveal: d.reveal, blocks: d.blocks, redeemed };
 }

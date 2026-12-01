@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Block, BlockType, Calendar, Day } from "@/lib/types";
 import { REVEALS } from "@/lib/calendar";
 import { themeStyle, getTheme } from "@/lib/themes";
+import { FONTS, dayFontStyle, fontCss, titleFontStyle } from "@/lib/fonts";
 import { keyFor, remember, uploadFile } from "@/lib/client";
 import SettingsForm, { type Settings } from "./SettingsForm";
 import { BlockView } from "./Blocks";
@@ -121,7 +122,7 @@ function BlockEditor({ b, onChange, onRemove, onMove, onPatch, calId, k, blob }:
 function DayEditor({ day, onChange, onPatch, calId, k, blob }: { day: Day; onChange: (d: Day) => void; onPatch: (id: string, patch: Partial<Block>) => void; calId: string; k: string; blob: boolean }) {
   const setBlocks = (blocks: Block[]) => onChange({ ...day, blocks });
   return (
-    <div className="day-editor">
+    <div className={`day-editor ${day.font ? "has-day-font" : ""}`} style={dayFontStyle(day.font)}>
       <h2>Día {day.day}</h2>
       <div className="field-row">
         <label className="field">
@@ -132,6 +133,17 @@ function DayEditor({ day, onChange, onPatch, calId, k, blob }: { day: Day; onCha
           <span>Pista en la puertita (visible antes de abrir)</span>
           <input value={day.teaser || ""} onChange={(e) => onChange({ ...day, teaser: e.target.value })} placeholder="Ej: 🎶 o «ponte cómoda»" maxLength={40} />
         </label>
+      </div>
+      <div className="field">
+        <span>Tipografía de este día (título y mensajes)</span>
+        <div className="day-font-picker">
+          <button className={`chip ${!day.font ? "sel" : ""}`} onClick={() => onChange({ ...day, font: undefined })}>Predeterminada</button>
+          {FONTS.map((f) => (
+            <button key={f.id} className={`chip font-chip ${day.font === f.id ? "sel" : ""}`} style={fontCss(f.id)} onClick={() => onChange({ ...day, font: f.id })}>
+              {f.name}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="field">
         <span>¿Cómo se abre?</span>
@@ -256,7 +268,7 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
   const editUrl = typeof window !== "undefined" ? `${window.location.origin}/editar/${id}#k=${k}` : "";
 
   return (
-    <main className="editor-page" style={themeStyle(cal.theme)}>
+    <main className="editor-page" style={{ ...themeStyle(cal.theme), ...titleFontStyle(cal.titleFont) }}>
       <Particles kind={getTheme(cal.theme).particles} density={0.5} />
       <header className="editor-top">
         <Link href="/" className="brand">💝 Adviento para dos</Link>

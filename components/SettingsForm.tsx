@@ -1,8 +1,9 @@
 "use client";
 import type { Calendar, LayoutId } from "@/lib/types";
 import { THEMES } from "@/lib/themes";
+import { TITLE_FONTS, titleFontStyle } from "@/lib/fonts";
 
-export type Settings = Pick<Calendar, "title" | "from" | "to" | "intro" | "theme" | "layout" | "startDate" | "timeZone" | "unlockMode">;
+export type Settings = Pick<Calendar, "title" | "from" | "to" | "intro" | "theme" | "titleFont" | "layout" | "startDate" | "timeZone" | "unlockMode">;
 
 const LAYOUTS: { id: LayoutId; name: string; icon: string; desc: string }[] = [
   { id: "cuadricula", name: "Clásico", icon: "▦", desc: "Puertitas mezcladas de distintos tamaños" },
@@ -14,7 +15,7 @@ export function defaultSettings(): Settings {
   const year = new Date().getFullYear();
   let tz = "America/Argentina/Buenos_Aires";
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch {}
-  return { title: "Nuestro adviento", from: "", to: "", intro: "", theme: "noche-nevada", layout: "cuadricula", startDate: `${year}-12-01`, timeZone: tz, unlockMode: "fecha" };
+  return { title: "Nuestro adviento", from: "", to: "", intro: "", theme: "noche-nevada", titleFont: "elegante", layout: "cuadricula", startDate: `${year}-12-01`, timeZone: tz, unlockMode: "fecha" };
 }
 
 export default function SettingsForm({ value, onChange }: { value: Settings; onChange: (v: Settings) => void }) {
@@ -39,6 +40,18 @@ export default function SettingsForm({ value, onChange }: { value: Settings; onC
         <span>Mensaje de bienvenida (opcional)</span>
         <textarea value={value.intro || ""} onChange={(e) => set("intro", e.target.value)} rows={3} maxLength={1000} placeholder="Cada día de diciembre tendrás una sorpresa nueva…" />
       </label>
+
+      <div className="field">
+        <span>Tipografía del título</span>
+        <div className="font-picker">
+          {TITLE_FONTS.map((f) => (
+            <button type="button" key={f.id} className={`font-opt ${(value.titleFont || "elegante") === f.id ? "sel" : ""}`} style={titleFontStyle(f.id)} onClick={() => set("titleFont", f.id)}>
+              <b className="title-font">{value.title || "Nuestro adviento"}</b>
+              <small>{f.name}</small>
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="field">
         <span>Diseño</span>

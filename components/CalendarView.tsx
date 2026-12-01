@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DayContent, PublicCalendar, PublicDayMeta } from "@/lib/types";
 import { getTheme, themeStyle } from "@/lib/themes";
+import { dayFontStyle, titleFontStyle } from "@/lib/fonts";
 import { celebrate, daysBetween, fmtDate, getOpened, keyFor, markOpened } from "@/lib/client";
 import Particles from "./Particles";
 import DoorGrid from "./DoorGrid";
@@ -92,7 +93,7 @@ export default function CalendarView({ cal: initial }: { cal: PublicCalendar }) 
   const isCandado = active?.reveal === "candado" && active.hasQuestion && !previewKey;
 
   return (
-    <main className="calendar-page" style={themeStyle(cal.theme)}>
+    <main className="calendar-page" style={{ ...themeStyle(cal.theme), ...titleFontStyle(cal.titleFont) }}>
       <Particles kind={theme.particles} />
       {previewKey && <div className="preview-banner">👀 Vista previa: ves todos los días abiertos. Tu pareja los verá según la fecha.</div>}
 
@@ -155,7 +156,7 @@ export default function CalendarView({ cal: initial }: { cal: PublicCalendar }) 
                   }}
                 />
               ) : (
-                <div className="day-content">
+                <div className={`day-content ${content?.font ? "has-day-font" : ""}`} style={dayFontStyle(content?.font)}>
                   {(content?.title || active.title) && (
                     <motion.h2 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{content?.title || active.title}</motion.h2>
                   )}

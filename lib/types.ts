@@ -16,6 +16,8 @@ export interface Day {
   day: number; // 1..24
   title?: string;
   reveal: RevealId;
+  /** Font for this day's title and messages (FONTS id); default style when empty */
+  font?: string;
   /** Optional riddle for the "candado" reveal */
   question?: string;
   answer?: string;
@@ -34,6 +36,7 @@ export interface Calendar {
   to: string;
   intro?: string;
   theme: ThemeId;
+  titleFont?: string;
   layout: LayoutId;
   /** YYYY-MM-DD for day 1 */
   startDate: string;
@@ -65,6 +68,7 @@ export interface PublicCalendar {
   to: string;
   intro?: string;
   theme: ThemeId;
+  titleFont?: string;
   layout: LayoutId;
   startDate: string;
   timeZone: string;
@@ -75,6 +79,7 @@ export interface PublicCalendar {
 export interface DayContent {
   day: number;
   title?: string;
+  font?: string;
   reveal: RevealId;
   blocks: Block[];
   redeemed: Record<string, string>;

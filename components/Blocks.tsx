@@ -3,6 +3,15 @@ import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import type { Block } from "@/lib/types";
 
+/** Uploaded Blob media is served through /api/archivo on our own domain. */
+export function mediaSrc(url: string) {
+  try {
+    const u = new URL(url);
+    if (u.hostname.endsWith(".blob.vercel-storage.com")) return `/api/archivo?p=${encodeURIComponent(decodeURIComponent(u.pathname.slice(1)))}`;
+  } catch {}
+  return url;
+}
+
 function youtubeId(url: string) {
   const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
   return m?.[1];
@@ -40,7 +49,7 @@ function Vinyl({ url, caption }: { url: string; caption?: string }) {
         <b>{caption || "Escucha esto 🎧"}</b>
         <div className="vinyl-bar"><i style={{ width: `${t * 100}%` }} /></div>
       </div>
-      <audio ref={ref} src={url} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={(e) => setT(e.currentTarget.currentTime / (e.currentTarget.duration || 1))} />
+      <audio ref={ref} src={mediaSrc(url)} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={(e) => setT(e.currentTarget.currentTime / (e.currentTarget.duration || 1))} />
     </div>
   );
 }
@@ -95,13 +104,13 @@ export function BlockView({ b, redeemedAt, onRedeem, animate = true }: { b: Bloc
         <>
           <figure className="polaroid" onClick={() => setZoom(true)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {broken ? <div className="img-broken">📷 No se pudo cargar esta foto</div> : <img src={b.url} alt={b.caption || "Foto"} loading="lazy" onError={() => setBroken(true)} />}
+            {broken ? <div className="img-broken">📷 No se pudo cargar esta foto</div> : <img src={mediaSrc(b.url)} alt={b.caption || "Foto"} loading="lazy" onError={() => setBroken(true)} />}
             {b.caption && <figcaption>{b.caption}</figcaption>}
           </figure>
           {zoom && (
             <div className="lightbox" onClick={() => setZoom(false)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={b.url} alt={b.caption || "Foto"} />
+              <img src={mediaSrc(b.url)} alt={b.caption || "Foto"} />
             </div>
           )}
         </>
@@ -115,7 +124,7 @@ export function BlockView({ b, redeemedAt, onRedeem, animate = true }: { b: Bloc
           {yt ? (
             <iframe src={`https://www.youtube.com/embed/${yt}`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen title={b.caption || "Video"} />
           ) : (
-            <video src={b.url} controls playsInline preload="metadata" />
+            <video src={mediaSrc(b.url)} controls playsInline preload="metadata" />
           )}
           {b.caption && <figcaption>{b.caption}</figcaption>}
         </figure>

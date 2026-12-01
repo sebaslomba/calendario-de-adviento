@@ -1,6 +1,7 @@
 import type { Block, Calendar, Day, LayoutId, RevealId, ThemeId } from "./types";
 import { REVEALS, defaultDays } from "./calendar";
 import { THEME_IDS } from "./themes";
+import { FONT_IDS, TITLE_FONT_IDS } from "./fonts";
 
 const LAYOUTS: LayoutId[] = ["cuadricula", "arbol", "corazon"];
 const str = (v: unknown, max = 4000) => (typeof v === "string" ? v.slice(0, max) : "");
@@ -48,6 +49,7 @@ export function sanitizeDays(input: unknown): Day[] {
       day: d.day,
       title: opt(src.title, 120),
       teaser: opt(src.teaser, 120),
+      font: FONT_IDS.includes(src.font) ? src.font : undefined,
       reveal: reveals.includes(src.reveal) ? (src.reveal as RevealId) : d.reveal,
       question: opt(src.question, 300),
       answer: opt(src.answer, 120),
@@ -56,7 +58,7 @@ export function sanitizeDays(input: unknown): Day[] {
   });
 }
 
-export function sanitizeSettings(input: any): Pick<Calendar, "title" | "from" | "to" | "intro" | "theme" | "layout" | "startDate" | "timeZone" | "unlockMode"> {
+export function sanitizeSettings(input: any): Pick<Calendar, "title" | "from" | "to" | "intro" | "theme" | "titleFont" | "layout" | "startDate" | "timeZone" | "unlockMode"> {
   const year = new Date().getFullYear();
   const startDate = /^\d{4}-\d{2}-\d{2}$/.test(input?.startDate) ? input.startDate : `${year}-12-01`;
   let timeZone = str(input?.timeZone, 80) || "America/Argentina/Buenos_Aires";
@@ -70,6 +72,7 @@ export function sanitizeSettings(input: any): Pick<Calendar, "title" | "from" | 
     from: str(input?.from, 60),
     to: str(input?.to, 60),
     intro: opt(input?.intro, 1000),
+    titleFont: TITLE_FONT_IDS.includes(input?.titleFont) ? input.titleFont : "elegante",
     theme: THEME_IDS.includes(input?.theme) ? (input.theme as ThemeId) : "noche-nevada",
     layout: LAYOUTS.includes(input?.layout) ? input.layout : "cuadricula",
     startDate,
