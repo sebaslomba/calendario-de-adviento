@@ -26,7 +26,7 @@ export default function Crear() {
   };
 
   return (
-    <main className="editor-page" style={themeStyle(s.theme)}>
+    <main className="editor-page" style={themeStyle(s.theme, s.colors)}>
       <Particles kind={getTheme(s.theme).particles} density={0.6} />
       <header className="editor-top">
         <Link href="/" className="brand">💝 Adviento para dos</Link>

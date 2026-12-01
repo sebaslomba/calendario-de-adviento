@@ -1,14 +1,21 @@
 "use client";
 import type { Calendar, LayoutId } from "@/lib/types";
-import { THEMES } from "@/lib/themes";
+import { THEMES, getTheme, themeStyle } from "@/lib/themes";
 import { TITLE_FONTS, titleFontStyle } from "@/lib/fonts";
 
-export type Settings = Pick<Calendar, "title" | "from" | "to" | "intro" | "theme" | "titleFont" | "layout" | "startDate" | "timeZone" | "unlockMode">;
+export type Settings = Pick<Calendar, "title" | "from" | "to" | "intro" | "theme" | "titleFont" | "colors" | "layout" | "startDate" | "timeZone" | "unlockMode">;
 
 const LAYOUTS: { id: LayoutId; name: string; icon: string; desc: string }[] = [
   { id: "cuadricula", name: "Clásico", icon: "▦", desc: "Puertitas mezcladas de distintos tamaños" },
   { id: "arbol", name: "Árbol", icon: "🎄", desc: "Un árbol de Navidad con el 24 como estrella" },
   { id: "corazon", name: "Corazón", icon: "❤", desc: "Las 24 puertitas forman un corazón" },
+];
+
+const COLOR_FIELDS: [keyof NonNullable<Settings["colors"]>, string][] = [
+  ["bg", "Fondo"],
+  ["door", "Estampillas"],
+  ["ink", "Números"],
+  ["accent", "Detalles"],
 ];
 
 export function defaultSettings(): Settings {
@@ -63,6 +70,25 @@ export default function SettingsForm({ value, onChange }: { value: Settings; onC
               <small>{t.desc}</small>
             </button>
           ))}
+        </div>
+      </div>
+
+      <div className="field">
+        <span>Colores a tu gusto</span>
+        <div className="color-row">
+          {COLOR_FIELDS.map(([k, label]) => (
+            <label key={k} className="color-pick">
+              <input type="color" value={value.colors?.[k] || getTheme(value.theme).base[k]} onChange={(e) => set("colors", { ...value.colors, [k]: e.target.value })} />
+              <small>{label}</small>
+            </label>
+          ))}
+          {value.colors && <button type="button" className="chip ghost" onClick={() => set("colors", undefined)}>Volver a los del diseño</button>}
+        </div>
+        <div className="color-preview" style={themeStyle(value.theme, value.colors)}>
+          {[3, 14, 7].map((n) => (
+            <span key={n} className={`door ${n === 7 ? "locked" : "unlocked"}`}><span className="door-panel"><span className="door-num">{n}</span></span></span>
+          ))}
+          <b className="title-font">{value.title || "Nuestro adviento"}</b>
         </div>
       </div>
 

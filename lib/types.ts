@@ -37,6 +37,7 @@ export interface Calendar {
   intro?: string;
   theme: ThemeId;
   titleFont?: string;
+  colors?: CalendarColors;
   layout: LayoutId;
   /** YYYY-MM-DD for day 1 */
   startDate: string;
@@ -51,6 +52,14 @@ export interface Calendar {
 }
 
 /** What the partner's browser receives for the grid (no content). */
+/** Custom colors chosen by the creator on top of the theme (hex #rrggbb). */
+export interface CalendarColors {
+  bg?: string;
+  door?: string;
+  ink?: string;
+  accent?: string;
+}
+
 export interface PublicDayMeta {
   day: number;
   title?: string;
@@ -71,6 +80,7 @@ export interface PublicCalendar {
   intro?: string;
   theme: ThemeId;
   titleFont?: string;
+  colors?: CalendarColors;
   layout: LayoutId;
   startDate: string;
   timeZone: string;
