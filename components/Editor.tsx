@@ -282,7 +282,7 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
   const editUrl = typeof window !== "undefined" ? `${siteUrl()}/editar/${id}#k=${k}` : "";
 
   return (
-    <main className="editor-page" style={{ ...themeStyle(cal.theme), ...titleFontStyle(cal.titleFont) }}>
+    <main className="editor-page" style={{ ...themeStyle(cal.theme, cal.colors), ...titleFontStyle(cal.titleFont) }}>
       <Particles kind={getTheme(cal.theme).particles} density={0.5} />
       <header className="editor-top">
         <Link href="/" className="brand">💝 Adviento para dos</Link>

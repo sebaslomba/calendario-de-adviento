@@ -1,4 +1,4 @@
-import type { ThemeId } from "./types";
+import type { CalendarColors, ThemeId } from "./types";
 
 export interface Theme {
   id: ThemeId;
@@ -6,11 +6,14 @@ export interface Theme {
   desc: string;
   particles: "nieve" | "corazones" | "luces" | "estrellas" | "petalos";
   vars: Record<string, string>;
+  /** Plain colors used as the starting point of the custom color pickers */
+  base: Required<CalendarColors>;
 }
 
 export const THEMES: Theme[] = [
   {
     id: "noche-nevada",
+    base: { bg: "#0f1d3d", door: "#1b2d5a", ink: "#f5d98a", accent: "#e9c46a" },
     name: "Noche nevada",
     desc: "Azul medianoche, oro y nieve cayendo",
     particles: "nieve",
@@ -23,6 +26,7 @@ export const THEMES: Theme[] = [
   },
   {
     id: "rojo-pasion",
+    base: { bg: "#6b0a1f", door: "#c41e3a", ink: "#ffe2a8", accent: "#ffd27a" },
     name: "Rojo pasión",
     desc: "Terciopelo rojo, dorado y corazones",
     particles: "corazones",
@@ -35,6 +39,7 @@ export const THEMES: Theme[] = [
   },
   {
     id: "cabana",
+    base: { bg: "#4a2e20", door: "#b23a3a", ink: "#fff4e2", accent: "#f2b56b" },
     name: "Cabaña acogedora",
     desc: "Madera, cuadros escoceses y chocolate caliente",
     particles: "nieve",
@@ -47,6 +52,7 @@ export const THEMES: Theme[] = [
   },
   {
     id: "bosque-magico",
+    base: { bg: "#0f3322", door: "#1d6b45", ink: "#ffe9a8", accent: "#ffe08a" },
     name: "Bosque mágico",
     desc: "Pinos, lucecitas y destellos de hada",
     particles: "luces",
@@ -59,6 +65,7 @@ export const THEMES: Theme[] = [
   },
   {
     id: "rosa-invierno",
+    base: { bg: "#f6d3e4", door: "#ffffff", ink: "#c0376b", accent: "#d6447a" },
     name: "Rosa invierno",
     desc: "Pastel, plata y pétalos suaves",
     particles: "petalos",
@@ -73,4 +80,29 @@ export const THEMES: Theme[] = [
 
 export const THEME_IDS = THEMES.map((t) => t.id);
 export const getTheme = (id: string) => THEMES.find((t) => t.id === id) || THEMES[0];
-export const themeStyle = (id: string) => getTheme(id).vars as React.CSSProperties;
+const isLight = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 150;
+};
+
+/** Theme variables, with the creator's own colors layered on top when they picked any. */
+export function themeStyle(id: string, colors?: CalendarColors): React.CSSProperties {
+  const vars: Record<string, string> = { ...getTheme(id).vars };
+  if (colors?.bg) {
+    const bg = colors.bg;
+    const light = isLight(bg);
+    vars["--bg"] = `radial-gradient(1200px 700px at 50% -10%, color-mix(in srgb, ${bg} 75%, white) 0%, ${bg} 45%, color-mix(in srgb, ${bg} 60%, black) 100%)`;
+    vars["--ink"] = light ? "#2b1d24" : "#f7f1e6";
+    vars["--muted"] = light ? "#6b5560" : "#c9c3d3";
+    vars["--card"] = light ? "rgba(255,255,255,.9)" : `color-mix(in srgb, ${bg} 85%, black)`;
+    vars["--card-ink"] = vars["--ink"];
+  }
+  if (colors?.door) vars["--door"] = `linear-gradient(145deg, ${colors.door}, color-mix(in srgb, ${colors.door} 75%, black))`;
+  if (colors?.ink) vars["--door-ink"] = colors.ink;
+  if (colors?.accent) {
+    vars["--accent"] = colors.accent;
+    vars["--door-border"] = `color-mix(in srgb, ${colors.accent} 55%, transparent)`;
+  }
+  return vars as React.CSSProperties;
+}

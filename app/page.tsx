@@ -59,7 +59,7 @@ export default function Home() {
           <h2>Tus calendarios</h2>
           <div className="saved-list">
             {saved.map((c) => (
-              <div key={c.id} className="saved-item">
+              <div key={c.id} className="saved-item glass">
                 <div><b>{c.title}</b><small>para {c.to || "…"}</small></div>
                 <Link className="btn btn-sm" href={`/editar/${c.id}`}>Editar</Link>
                 <Link className="btn btn-sm btn-ghost" href={`/c/${c.id}#previa`}>Ver</Link>
@@ -69,18 +69,18 @@ export default function Home() {
         </section>
       )}
 
-      <section className="section">
-        <h2>Todo lo que cabe en una estampilla</h2>
-        <div className="list-cols">
-          {FEATURES.map((f) => <div key={f.t}><b>{f.t}</b><p>{f.d}</p></div>)}
-        </div>
-      </section>
-
-      <section className="section">
-        <h2>Y cada día se abre distinto</h2>
-        <div className="list-cols">
-          {REVEALS.map((r) => <div key={r.id}><b>{r.name}</b><p>{r.desc}</p></div>)}
-        </div>
+      <section className="section accs">
+        {[
+          { t: "Todo lo que cabe en una estampilla", items: FEATURES.map((f) => [f.t, f.d]) },
+          { t: "Y cada día se abre distinto", items: REVEALS.map((r) => [r.name, r.desc]) },
+        ].map((g) => (
+          <details key={g.t} className="acc glass">
+            <summary><h2>{g.t}</h2><small>{g.items.length} ideas</small><span className="plus">+</span></summary>
+            <div className="list-cols">
+              {g.items.map(([t, d]) => <div key={t}><b>{t}</b><p>{d}</p></div>)}
+            </div>
+          </details>
+        ))}
       </section>
 
       <section className="section">
@@ -95,7 +95,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section how">
+      <section className="section how glass">
         <h2>Así de simple</h2>
         <Steps />
         <Link className="btn btn-lg" href="/crear">Crear nuestro calendario</Link>

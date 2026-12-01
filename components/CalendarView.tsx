@@ -107,7 +107,7 @@ export default function CalendarView({ cal: initial }: { cal: PublicCalendar }) 
   }
 
   return (
-    <main className="calendar-page" style={{ ...themeStyle(cal.theme), ...titleFontStyle(cal.titleFont) }}>
+    <main className="calendar-page" style={{ ...themeStyle(cal.theme, cal.colors), ...titleFontStyle(cal.titleFont) }}>
       <Particles kind={theme.particles} />
       {previewKey && <div className="preview-banner">👀 Vista previa: ves todos los días abiertos. Tu pareja los verá según la fecha.</div>}
 
