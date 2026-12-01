@@ -29,7 +29,10 @@ export default function StampRope({ anchor }: { anchor: string }) {
       const sx = sheet ? sheet.left + sheet.width / 2 : w * 0.7;
       const sTop = sheet ? sheet.top - top : 400;
       const sBot = sheet ? sheet.bottom - top : 700;
-      let d = `M ${w * 0.04} -20 C ${w * 0.1} ${sTop * 0.4}, ${w * (mobile ? 0.9 : 0.35)} ${sTop * 0.5}, ${sx} ${sTop + 10}`;
+      // On phones the rope swings out to the right edge quickly so it stays clear of the text
+      let d = mobile
+        ? `M ${w * 0.04} -20 C ${w * 0.6} ${sTop * 0.05}, ${w * 1.02} ${sTop * 0.25}, ${w * 0.96} ${sTop * 0.55} S ${sx} ${sTop * 0.85}, ${sx} ${sTop + 10}`
+        : `M ${w * 0.04} -20 C ${w * 0.1} ${sTop * 0.4}, ${w * 0.35} ${sTop * 0.5}, ${sx} ${sTop + 10}`;
       d += ` L ${sx} ${sBot}`;
       const start = sBot;
       let y = sBot, left = true, px = sx;

@@ -418,5 +418,5 @@ input[type="date"] { color-scheme: dark; }
 @keyframes rope-near { from { opacity: 0; scale: .3; } to { opacity: calc(.18 + var(--depth) * .62); scale: 1; } }
 .hero-sheet { animation: sheet-arrive 1.1s 1s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes sheet-arrive { from { scale: .55; opacity: 0; filter: blur(8px); } to { scale: 1; opacity: 1; filter: blur(0); } }
-@media (max-width: 760px) { .rope-stamp.near { width: calc(20px + var(--depth) * 40px); } }
+@media (max-width: 760px) { .rope-stamp.near { width: calc(18px + var(--depth) * 30px); } @keyframes rope-near { from { opacity: 0; scale: .3; } to { opacity: calc(.15 + var(--depth) * .4); scale: 1; } } }
 @media (prefers-reduced-motion: reduce) { .rope-stamp.near { opacity: calc(.18 + var(--depth) * .62); } }
