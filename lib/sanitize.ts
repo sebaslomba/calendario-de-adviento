@@ -60,7 +60,14 @@ export function sanitizeDays(input: unknown): Day[] {
   });
 }
 
-export function sanitizeSettings(input: any): Pick<Calendar, "title" | "from" | "to" | "intro" | "theme" | "titleFont" | "layout" | "startDate" | "timeZone" | "unlockMode"> {
+function sanitizeColors(c: any) {
+  if (!c || typeof c !== "object") return undefined;
+  const out: Record<string, string> = {};
+  for (const k of ["bg", "door", "ink", "accent"]) if (typeof c[k] === "string" && /^#[0-9a-f]{6}$/i.test(c[k])) out[k] = c[k].toLowerCase();
+  return Object.keys(out).length ? out : undefined;
+}
+
+export function sanitizeSettings(input: any): Pick<Calendar, "title" | "from" | "to" | "intro" | "theme" | "titleFont" | "colors" | "layout" | "startDate" | "timeZone" | "unlockMode"> {
   const year = new Date().getFullYear();
   const startDate = /^\d{4}-\d{2}-\d{2}$/.test(input?.startDate) ? input.startDate : `${year}-12-01`;
   let timeZone = str(input?.timeZone, 80) || "America/Argentina/Buenos_Aires";
@@ -75,6 +82,7 @@ export function sanitizeSettings(input: any): Pick<Calendar, "title" | "from" | 
     to: str(input?.to, 60),
     intro: opt(input?.intro, 1000),
     titleFont: TITLE_FONT_IDS.includes(input?.titleFont) ? input.titleFont : "elegante",
+    colors: sanitizeColors(input?.colors),
     theme: THEME_IDS.includes(input?.theme) ? (input.theme as ThemeId) : "noche-nevada",
     layout: LAYOUTS.includes(input?.layout) ? input.layout : "cuadricula",
     startDate,
