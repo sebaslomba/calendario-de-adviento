@@ -94,6 +94,18 @@ export default function CalendarView({ cal: initial }: { cal: PublicCalendar }) 
   const nextLocked = cal.days.find((d) => !d.unlocked);
   const isCandado = active?.reveal === "candado" && active.hasQuestion;
 
+  if (!cal.paid && !previewKey) {
+    return (
+      <main className="center-page" style={{ ...themeStyle(cal.theme), ...titleFontStyle(cal.titleFont) }}>
+        <Particles kind={theme.particles} density={0.5} />
+        <div className="panel">
+          <h1>Un regalo en camino 🎁</h1>
+          <p>{cal.from || "Alguien especial"} está terminando de preparar este calendario para {cal.to || "ti"}. Vuelve a abrir este enlace en un ratito.</p>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="calendar-page" style={{ ...themeStyle(cal.theme), ...titleFontStyle(cal.titleFont) }}>
       <Particles kind={theme.particles} />

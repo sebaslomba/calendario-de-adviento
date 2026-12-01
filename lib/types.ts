@@ -46,6 +46,8 @@ export interface Calendar {
   days: Day[];
   /** blockIds of vouchers redeemed by the partner, with ISO timestamp */
   redeemed: Record<string, string>;
+  /** ISO timestamp of the payment that activated the partner's link */
+  paidAt?: string;
 }
 
 /** What the partner's browser receives for the grid (no content). */
@@ -73,6 +75,8 @@ export interface PublicCalendar {
   startDate: string;
   timeZone: string;
   today: string;
+  /** false while the paywall is on and the calendar isn't paid: only the owner's preview works */
+  paid: boolean;
   days: PublicDayMeta[];
 }
 

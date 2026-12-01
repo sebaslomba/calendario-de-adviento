@@ -28,6 +28,16 @@ Sin variables de entorno, todo se guarda en `./.data` (solo para desarrollo).
 
 Los calendarios se guardan como JSON en Blob bajo una ruta firmada con HMAC (no adivinable) y las fotos/audios/videos se suben directamente desde el navegador a Blob (hasta 200 MB por archivo).
 
+## Cobro (opcional)
+
+Armar el calendario y verlo en vista previa es gratis; el enlace para la pareja se activa tras pagar por transferencia. Variables en Vercel:
+
+- `PAGOS_BANCO`, `PAGOS_ALIAS`, `PAGOS_TITULAR`: datos de la transferencia, mostrados como tarjeta. Sin `PAGOS_ALIAS` no se cobra nada.
+- `PAGOS_WHATSAPP`: número para recibir comprobantes (ej. `595981123456`).
+- `PAGOS_PRECIO` / `PAGOS_MONEDA`: por defecto `35000` / `PYG`.
+- `PAGOS_DESDE`: fecha ISO; los calendarios creados antes siguen gratis.
+- `ADMIN_CLAVE`: clave de `/admin`, donde se ven todos los calendarios, se abren en vista previa y se activan.
+
 ## Estructura
 
 - `app/` páginas (`/`, `/crear`, `/editar/[id]`, `/c/[id]`) y API (`/api/calendarios…`, `/api/subir`)

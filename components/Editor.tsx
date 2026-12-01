@@ -11,7 +11,9 @@ import SettingsForm, { type Settings } from "./SettingsForm";
 import { BlockView } from "./Blocks";
 import Particles from "./Particles";
 
-type EditableCal = Omit<Calendar, "editKeyHash">;
+type EditableCal = Omit<Calendar, "editKeyHash"> & { paid?: boolean; pago?: { amount: number; currency: string; banco: string; alias: string; titular: string; whatsapp: string } };
+const money = (p: { amount: number; currency: string }) =>
+  new Intl.NumberFormat("es-PY", { style: "currency", currency: p.currency, maximumFractionDigits: 0 }).format(p.amount);
 
 const BLOCK_TYPES: { type: BlockType; label: string; icon: string }[] = [
   { type: "texto", label: "Mensaje", icon: "✍️" },
@@ -235,6 +237,7 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
     });
   }, [id]);
 
+
   const save = useCallback(async () => {
     if (!latest.current || !k) return;
     setStatus("saving");
@@ -323,13 +326,36 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
           <motion.div className="modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={(e) => e.target === e.currentTarget && setShare(false)}>
             <motion.div className="modal-card share" initial={{ scale: 0.9, y: 30 }} animate={{ scale: 1, y: 0 }}>
               <button className="modal-close" onClick={() => setShare(false)}>×</button>
-              <h2>¡Listo para regalar! 💌</h2>
-              <p>Envía este enlace a {cal.to || "tu pareja"}. Cada día se abrirá una nueva puertita.</p>
-              <div className="copy-row">
-                <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} />
-                <button className="btn" onClick={() => navigator.clipboard.writeText(shareUrl)}>Copiar</button>
-              </div>
-              <a className="btn btn-whatsapp" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Te preparé algo especial para diciembre 💝 ${shareUrl}`)}`}>Enviar por WhatsApp</a>
+              {cal.paid === false && cal.pago ? (
+                <>
+                  <h2>Activa el enlace 💌</h2>
+                  <p>Tu calendario ya está guardado: puedes seguir editándolo y verlo en vista previa gratis. Para que {cal.to || "tu pareja"} pueda abrirlo, transfiere <b>{money(cal.pago)}</b> y envía el comprobante.</p>
+                  <div className="bank-card">
+                    <span className="bank-name">{cal.pago.banco}</span>
+                    <span className="bank-chip" aria-hidden />
+                    <small>Alias</small>
+                    <button className="bank-alias" onClick={() => navigator.clipboard.writeText(cal.pago!.alias)} title="Copiar alias">{cal.pago.alias} <em>copiar</em></button>
+                    <small>Titular</small>
+                    <b className="bank-holder">{cal.pago.titular}</b>
+                    <span className="bank-amount">{money(cal.pago)}</span>
+                  </div>
+                  <p className="field-help">Código de tu calendario: <b>{id}</b></p>
+                  {cal.pago.whatsapp && (
+                    <a className="btn btn-whatsapp" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${cal.pago.whatsapp}?text=${encodeURIComponent(`Hola! Ya transferí para activar mi calendario "${cal.title}" (código ${id}). Te paso el comprobante:`)}`}>Enviar comprobante por WhatsApp</a>
+                  )}
+                  <p className="field-help">Apenas confirmemos el pago, el enlace queda activo: recarga esta página y aquí te aparecerá para compartirlo.</p>
+                </>
+              ) : (
+                <>
+                  <h2>¡Listo para regalar! 💌</h2>
+                  <p>Envía este enlace a {cal.to || "tu pareja"}. Cada día se abrirá una nueva puertita.</p>
+                  <div className="copy-row">
+                    <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} />
+                    <button className="btn" onClick={() => navigator.clipboard.writeText(shareUrl)}>Copiar</button>
+                  </div>
+                  <a className="btn btn-whatsapp" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Te preparé algo especial para diciembre 💝 ${shareUrl}`)}`}>Enviar por WhatsApp</a>
+                </>
+              )}
               <hr />
               <p className="field-help"><b>Tu enlace secreto de edición</b> (guárdalo, no lo compartas): con él puedes seguir editando desde otro dispositivo.</p>
               <div className="copy-row">

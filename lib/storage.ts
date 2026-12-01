@@ -82,6 +82,24 @@ export async function saveCalendar(cal: Calendar) {
   await fs.writeFile(full, body);
 }
 
+/** Ids of all calendars, newest first when the backend says (admin only). */
+export async function listCalendarIds(): Promise<string[]> {
+  const idOf = (p: string) => p.match(/([A-Za-z0-9_-]+)-[0-9a-f]{32}\.json$/)?.[1];
+  let names: string[] = [];
+  if (useBlob) {
+    const { list } = await import("@vercel/blob");
+    let cursor: string | undefined;
+    do {
+      const r = await list({ prefix: "calendarios/", cursor, limit: 1000 });
+      names.push(...r.blobs.sort((a, b) => +b.uploadedAt - +a.uploadedAt).map((b) => b.pathname));
+      cursor = r.hasMore ? r.cursor : undefined;
+    } while (cursor);
+  } else {
+    names = await fs.readdir(path.join(DATA_DIR, "calendarios")).catch(() => []);
+  }
+  return names.map(idOf).filter((x): x is string => !!x);
+}
+
 /** Local-only media storage (dev). */
 export async function saveLocalFile(name: string, data: Buffer) {
   const full = path.join(DATA_DIR, "media", name);
