@@ -11,7 +11,7 @@ import SettingsForm, { type Settings } from "./SettingsForm";
 import { BlockView } from "./Blocks";
 import Particles from "./Particles";
 
-type EditableCal = Omit<Calendar, "editKeyHash"> & { paid?: boolean; pago?: { amount: number; currency: string; datos: string; whatsapp: string } };
+type EditableCal = Omit<Calendar, "editKeyHash"> & { paid?: boolean; pago?: { amount: number; currency: string; banco: string; alias: string; titular: string; whatsapp: string } };
 const money = (p: { amount: number; currency: string }) =>
   new Intl.NumberFormat("es-PY", { style: "currency", currency: p.currency, maximumFractionDigits: 0 }).format(p.amount);
 
@@ -330,7 +330,15 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
                 <>
                   <h2>Activa el enlace 💌</h2>
                   <p>Tu calendario ya está guardado: puedes seguir editándolo y verlo en vista previa gratis. Para que {cal.to || "tu pareja"} pueda abrirlo, transfiere <b>{money(cal.pago)}</b> y envía el comprobante.</p>
-                  <pre className="pay-details">{cal.pago.datos}</pre>
+                  <div className="bank-card">
+                    <span className="bank-name">{cal.pago.banco}</span>
+                    <span className="bank-chip" aria-hidden />
+                    <small>Alias</small>
+                    <button className="bank-alias" onClick={() => navigator.clipboard.writeText(cal.pago!.alias)} title="Copiar alias">{cal.pago.alias} <em>copiar</em></button>
+                    <small>Titular</small>
+                    <b className="bank-holder">{cal.pago.titular}</b>
+                    <span className="bank-amount">{money(cal.pago)}</span>
+                  </div>
                   <p className="field-help">Código de tu calendario: <b>{id}</b></p>
                   {cal.pago.whatsapp && (
                     <a className="btn btn-whatsapp" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${cal.pago.whatsapp}?text=${encodeURIComponent(`Hola! Ya transferí para activar mi calendario "${cal.title}" (código ${id}). Te paso el comprobante:`)}`}>Enviar comprobante por WhatsApp</a>
