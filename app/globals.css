@@ -423,12 +423,8 @@ input[type="date"] { color-scheme: dark; }
 
 /* Pago por transferencia: vidrio */
 .pay-box { position: relative; isolation: isolate; overflow: hidden; margin: 14px 0; padding: 16px; border-radius: 22px; text-align: left;
-  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.18);
-  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+  background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.18);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.06), 0 12px 32px rgba(0,0,0,.22); }
-/* soft light blobs warped by an SVG filter: the "liquid" refraction */
-.pay-box::before { content: ""; position: absolute; inset: -20%; z-index: -1; filter: url(#glass-warp) blur(6px); opacity: .55; pointer-events: none;
-  background: radial-gradient(40% 30% at 20% 15%, rgba(255,255,255,.35), transparent 70%), radial-gradient(35% 40% at 85% 90%, rgba(255,255,255,.18), transparent 70%); }
 .pay-head { display: grid; line-height: 1.3; }
 .pay-head small { color: var(--muted); font-size: .8rem; }
 .pay-label { display: block; margin-top: 14px; color: var(--muted); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; }
