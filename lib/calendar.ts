@@ -83,6 +83,7 @@ export function toPublic(cal: Calendar, preview = false, paid = true): PublicCal
     intro: cal.intro,
     theme: cal.theme,
     titleFont: cal.titleFont,
+    colors: cal.colors,
     layout: cal.layout,
     startDate: cal.startDate,
     timeZone: cal.timeZone,
