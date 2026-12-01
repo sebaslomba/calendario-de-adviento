@@ -27,7 +27,34 @@ export function markOpened(id: string, day: number) {
   } catch {}
 }
 
-export async function uploadFile(file: File, id: string, k: string, blob: boolean, onProgress?: (p: number) => void): Promise<string> {
+/**
+ * Photos are re-encoded in the browser as JPEG (max 2000px): uploads are much
+ * faster, and formats some browsers can't show (e.g. iPhone HEIC) become JPEG.
+ */
+async function prepareImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/") && !/\.(heic|heif)$/i.test(file.name)) return file;
+  if (file.type === "image/gif") return file; // keep animations
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
+  } catch {
+    throw new Error("No pudimos leer esta foto (¿formato HEIC?). Prueba con una foto JPG o PNG, o haz una captura de pantalla de ella.");
+  }
+  const max = 2000;
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const out = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.86));
+  if (!out) return file;
+  const base = file.name.replace(/\.[^.]+$/, "") || "foto";
+  return new File([out], `${base}.jpg`, { type: "image/jpeg" });
+}
+
+export async function uploadFile(rawFile: File, id: string, k: string, blob: boolean, onProgress?: (p: number) => void): Promise<string> {
+  const file = await prepareImage(rawFile);
   if (blob) {
     const { upload } = await import("@vercel/blob/client");
     const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-60);

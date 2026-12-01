@@ -50,6 +50,7 @@ function MediaInput({ b, accept, calId, k, blob, onUrl }: { b: Extract<Block, { 
       <label className="upload-btn">
         <input type="file" accept={accept} hidden onChange={async (e) => {
           const f = e.target.files?.[0];
+          e.target.value = "";
           if (!f) return;
           setErr(null); setP(0);
           try { onUrl(await uploadFile(f, calId, k, blob, setP)); } catch (er) { setErr((er as Error).message); }
@@ -63,7 +64,7 @@ function MediaInput({ b, accept, calId, k, blob, onUrl }: { b: Extract<Block, { 
   );
 }
 
-function BlockEditor({ b, onChange, onRemove, onMove, calId, k, blob }: { b: Block; onChange: (b: Block) => void; onRemove: () => void; onMove: (dir: -1 | 1) => void; calId: string; k: string; blob: boolean }) {
+function BlockEditor({ b, onChange, onRemove, onMove, onPatch, calId, k, blob }: { b: Block; onChange: (b: Block) => void; onRemove: () => void; onMove: (dir: -1 | 1) => void; onPatch: (id: string, patch: Partial<Block>) => void; calId: string; k: string; blob: boolean }) {
   const meta = BLOCK_TYPES.find((t) => t.type === b.type)!;
   return (
     <motion.div layout className="block-editor" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -30 }}>
@@ -90,7 +91,7 @@ function BlockEditor({ b, onChange, onRemove, onMove, calId, k, blob }: { b: Blo
       )}
       {(b.type === "imagen" || b.type === "audio" || b.type === "video") && (
         <>
-          <MediaInput b={b} accept={`${b.type === "imagen" ? "image" : b.type}/*`} calId={calId} k={k} blob={blob} onUrl={(url) => onChange({ ...b, url })} />
+          <MediaInput b={b} accept={`${b.type === "imagen" ? "image" : b.type}/*`} calId={calId} k={k} blob={blob} onUrl={(url) => onPatch(b.id, { url })} />
           <input value={b.caption || ""} onChange={(e) => onChange({ ...b, caption: e.target.value })} placeholder={b.type === "audio" ? "Título (ej: Nuestra canción)" : "Pie de foto / descripción"} />
           {b.url && <div className="block-preview"><BlockView b={b} animate={false} /></div>}
         </>
@@ -117,7 +118,7 @@ function BlockEditor({ b, onChange, onRemove, onMove, calId, k, blob }: { b: Blo
   );
 }
 
-function DayEditor({ day, onChange, calId, k, blob }: { day: Day; onChange: (d: Day) => void; calId: string; k: string; blob: boolean }) {
+function DayEditor({ day, onChange, onPatch, calId, k, blob }: { day: Day; onChange: (d: Day) => void; onPatch: (id: string, patch: Partial<Block>) => void; calId: string; k: string; blob: boolean }) {
   const setBlocks = (blocks: Block[]) => onChange({ ...day, blocks });
   return (
     <div className="day-editor">
@@ -162,7 +163,7 @@ function DayEditor({ day, onChange, calId, k, blob }: { day: Day; onChange: (d: 
         <AnimatePresence initial={false}>
           {day.blocks.map((b, i) => (
             <BlockEditor
-              key={b.id} b={b} calId={calId} k={k} blob={blob}
+              key={b.id} b={b} calId={calId} k={k} blob={blob} onPatch={onPatch}
               onChange={(nb) => setBlocks(day.blocks.map((x) => (x.id === b.id ? nb : x)))}
               onRemove={() => setBlocks(day.blocks.filter((x) => x.id !== b.id))}
               onMove={(dir) => {
@@ -232,6 +233,14 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
     timer.current = setTimeout(save, 900);
   };
 
+  // Async changes (uploads) must apply to the latest state, not to the snapshot
+  // taken when the upload started, or they overwrite edits made meanwhile.
+  const patchBlock = (blockId: string, patch: Partial<Block>) => {
+    const cur = latest.current;
+    if (!cur) return;
+    update({ ...cur, days: cur.days.map((d) => ({ ...d, blocks: d.blocks.map((x) => (x.id === blockId ? ({ ...x, ...patch } as Block) : x)) })) });
+  };
+
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (status !== "ok") e.preventDefault(); };
     window.addEventListener("beforeunload", warn);
@@ -267,7 +276,7 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
 
       {tab === "ajustes" ? (
         <section className="panel">
-          <SettingsForm value={cal as Settings} onChange={(s) => update({ ...cal, ...s })} />
+          <SettingsForm value={cal as Settings} onChange={(s) => update({ ...latest.current!, ...s })} />
         </section>
       ) : (
         <section className="editor-grid">
@@ -280,7 +289,7 @@ export default function Editor({ id, blob }: { id: string; blob: boolean }) {
             ))}
           </nav>
           <div className="panel">
-            <DayEditor day={day} calId={id} k={k} blob={blob} onChange={(nd) => update({ ...cal, days: cal.days.map((x) => (x.day === nd.day ? nd : x)) })} />
+            <DayEditor day={day} calId={id} k={k} blob={blob} onPatch={patchBlock} onChange={(nd) => { const cur = latest.current!; update({ ...cur, days: cur.days.map((x) => (x.day === nd.day ? nd : x)) }); }} />
             <div className="day-nav">
               <button className="btn btn-ghost" style={{ visibility: sel === 1 ? "hidden" : "visible" }} onClick={() => setSel(sel - 1)}>← Día {sel - 1}</button>
               <button className="btn btn-ghost" style={{ visibility: sel === 24 ? "hidden" : "visible" }} onClick={() => setSel(sel + 1)}>Día {sel + 1} →</button>

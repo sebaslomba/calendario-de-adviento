@@ -82,6 +82,7 @@ function Vale({ b, redeemedAt, onRedeem }: { b: Extract<Block, { type: "vale" }>
 
 export function BlockView({ b, redeemedAt, onRedeem, animate = true }: { b: Block; redeemedAt?: string; onRedeem?: () => Promise<void>; animate?: boolean }) {
   const [zoom, setZoom] = useState(false);
+  const [broken, setBroken] = useState(false);
   switch (b.type) {
     case "texto":
       return (
@@ -94,7 +95,7 @@ export function BlockView({ b, redeemedAt, onRedeem, animate = true }: { b: Bloc
         <>
           <figure className="polaroid" onClick={() => setZoom(true)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={b.url} alt={b.caption || "Foto"} loading="lazy" />
+            {broken ? <div className="img-broken">📷 No se pudo cargar esta foto</div> : <img src={b.url} alt={b.caption || "Foto"} loading="lazy" onError={() => setBroken(true)} />}
             {b.caption && <figcaption>{b.caption}</figcaption>}
           </figure>
           {zoom && (

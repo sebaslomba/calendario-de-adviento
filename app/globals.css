@@ -332,3 +332,4 @@ input[type="date"] { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.img-broken { padding: 3rem 1rem; text-align: center; color: #555; background: #f3f3f3; font-weight: 700; }
