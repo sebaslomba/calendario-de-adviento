@@ -521,3 +521,7 @@ input[type="date"] { color-scheme: dark; }
   .how ol li { margin-bottom: .5rem; }
   .how .btn-lg { width: 100%; }
 }
+
+/* ---------- Luz de vela que sigue al mouse (solo escritorio) ---------- */
+.candle-light { position: fixed; left: -260px; top: -260px; width: 520px; height: 520px; border-radius: 50%; pointer-events: none; z-index: 50; opacity: 0; transition: opacity .6s ease; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255,196,120,.22), rgba(255,170,90,.09) 45%, transparent 100%); will-change: transform; }
+@media (hover: none), (pointer: coarse) { .candle-light { display: none; } }

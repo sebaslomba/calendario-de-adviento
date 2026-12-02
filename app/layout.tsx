@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Cinzel_Decorative, Cormorant_Garamond, Lora, Quicksand, Dancing_Script, Great_Vibes, Lobster, Mountains_of_Christmas, Nunito, Pacifico, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import CandleLight from "@/components/CandleLight";
 
 const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif", weight: ["500", "700", "900"], style: ["normal", "italic"] });
 const script = Dancing_Script({ subsets: ["latin"], variable: "--font-script", weight: ["500", "700"] });
@@ -25,7 +26,7 @@ export const viewport: Viewport = { themeColor: "#0f1d3d", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={[serif, script, sans, vibes, cormorant, xmas, cinzel, pacifico, lobster, lora, quicksand, caveat].map((f) => f.variable).join(" ")}>
-      <body>{children}</body>
+      <body>{children}<CandleLight /></body>
     </html>
   );
 }
